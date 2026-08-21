@@ -1,11 +1,32 @@
 ---
-import Welcome from '../components/Welcome.astro';
 import Layout from '../layouts/Layout.astro';
+import PostCard from '../components/PostCard.astro';
+import { getCollection } from 'astro:content';
+import { getMembership, hasAccess, label } from '../lib/access';
 
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+// Middleware guarantees a membership cookie before this page renders.
+const user = getMembership(Astro.cookies)!;
+// Show only posts the member can read — free onward up to their level.
+const posts = (await getCollection('posts'))
+  .filter((post) => hasAccess(user, post.data.level))
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 ---
 
 <Layout>
-	<Welcome />
+  <section class="hero">
+    <p class="eyebrow">No. 001 — Members' edition</p>
+    <h1>Welcome back.</h1>
+    <p class="hero__lead">
+      You're reading at the {label(user)} level. Your library shows everything
+      open to you, from free onward — anything a step further stays private
+      until you upgrade.
+    </p>
+  </section>
+
+  <section>
+    <h2>Your library</h2>
+    <div class="post-grid">
+      {posts.map((post) => <PostCard post={post} user={user} />)}
+    </div>
+  </section>
 </Layout>

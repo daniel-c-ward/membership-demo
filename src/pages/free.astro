@@ -1,0 +1,23 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PostCard from '../components/PostCard.astro';
+import { getCollection } from 'astro:content';
+import { getMembership } from '../lib/access';
+
+const user = getMembership(Astro.cookies)!;
+const posts = (
+  await getCollection('posts', ({ data }) => data.level === 'free')
+).sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+---
+
+<Layout>
+  <p class="eyebrow">Free tier</p>
+  <h1>Free content</h1>
+  <p>
+    Open to every member. Everything here is readable at any level.
+  </p>
+
+  <div class="post-grid">
+    {posts.map((post) => <PostCard post={post} user={user} />)}
+  </div>
+</Layout>

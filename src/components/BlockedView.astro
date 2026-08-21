@@ -1,0 +1,24 @@
+---
+import { label, type MembershipLevel } from '../lib/access';
+
+interface Props {
+  /** The level the content requires. */
+  required: MembershipLevel;
+  /** The visitor's level (may be undefined). */
+  user: MembershipLevel | undefined;
+}
+
+const { required, user } = Astro.props;
+Astro.response.status = 403;
+---
+
+<div class="blocked-panel">
+  <p class="eyebrow blocked-panel__eyebrow">{label(required)} content</p>
+  <h2>This page is members&nbsp;only</h2>
+  <p>
+    {user
+      ? `You're signed in as ${label(user)}, which doesn't include the ${label(required)} tier.`
+      : `You're browsing as a guest.`}
+  </p>
+  <p><a href="/">Back to your library</a></p>
+</div>

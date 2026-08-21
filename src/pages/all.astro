@@ -1,0 +1,27 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PostCard from '../components/PostCard.astro';
+import { getCollection } from 'astro:content';
+import { getMembership, hasAccess } from '../lib/access';
+
+const user = getMembership(Astro.cookies)!;
+
+// List only posts the member can read — free onward up to their level;
+// posts beyond their tier are filtered out rather than shown locked.
+const posts = (await getCollection('posts'))
+  .filter((post) => hasAccess(user, post.data.level))
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+---
+
+<Layout>
+  <p class="eyebrow">Complete catalogue</p>
+  <h1>All content</h1>
+  <p>
+    Every post you can read, from free onward. Anything beyond your current
+    tier stays private until you upgrade.
+  </p>
+
+  <div class="post-grid">
+    {posts.map((post) => <PostCard post={post} user={user} />)}
+  </div>
+</Layout>

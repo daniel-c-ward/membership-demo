@@ -1,0 +1,53 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import BlockedView from '../../components/BlockedView.astro';
+import { getEntry, render } from 'astro:content';
+import { getMembership, hasAccess, label } from '../../lib/access';
+
+const { slug } = Astro.params;
+const user = getMembership(Astro.cookies);
+
+// Server-rendered per request: the post's level is checked against the
+// membership cookie *before* any of its content is sent to the browser.
+const post = slug ? await getEntry('posts', slug) : undefined;
+
+let Content: (typeof post extends never ? never : any) | undefined;
+if (post) {
+  ({ Content } = await render(post));
+}
+
+if (!post) {
+  Astro.response.status = 404;
+}
+---
+
+<Layout>
+  {post && hasAccess(user, post.data.level) ? (
+    <article class="post-article">
+      <header class="post-article__head">
+        <span class={`post-badge post-badge--${post.data.level}`}>
+          {label(post.data.level)}
+        </span>
+        <h1>{post.data.title}</h1>
+        <time datetime={post.data.date.toISOString()}>
+          {post.data.date.toLocaleDateString('en-US', {
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric',
+          })}
+        </time>
+        <p>{post.data.description}</p>
+      </header>
+
+      {post && hasAccess(user, post.data.level) && <Content />}
+    </article>
+  ) : post ? (
+    <BlockedView required={post.data.level} user={user} />
+  ) : (
+    <div class="blocked-panel">
+      <h2>Post not found</h2>
+      <p>That post doesn't exist (or never did).</p>
+      <p><a href="/">Back to your library</a></p>
+    </div>
+  )}
+</Layout>

@@ -1,0 +1,28 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout>
+  <div class="login-panel">
+    <p class="eyebrow">Request access</p>
+    <h1>Choose a level</h1>
+    <p>
+      This is a <strong>demo</strong> of a gated membership site — there is no
+      real account system. Choosing a tier writes your membership to a
+      server-side cookie (30&nbsp;days) and unlocks the matching posts. Locked
+      content never reaches the browser.
+    </p>
+
+    <form action="/api/login" method="post" class="login-form">
+      <button type="submit" name="level" value="free">
+        Free <small>Bronze · the free posts</small>
+      </button>
+      <button type="submit" name="level" value="pro">
+        Pro <small>Silver · adds the build guides</small>
+      </button>
+      <button type="submit" name="level" value="premium">
+        Premium <small>Gold · the full library</small>
+      </button>
+    </form>
+  </div>
+</Layout>

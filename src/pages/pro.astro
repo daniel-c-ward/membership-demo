@@ -1,0 +1,33 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PostCard from '../components/PostCard.astro';
+import BlockedView from '../components/BlockedView.astro';
+import { getCollection } from 'astro:content';
+import { getMembership, hasAccess } from '../lib/access';
+
+const user = getMembership(Astro.cookies)!;
+const allowed = hasAccess(user, 'pro');
+
+// Free + Pro posts — but never the Premium tier.
+const posts = (
+  await getCollection('posts', ({ data }) => data.level !== 'premium')
+).sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+---
+
+<Layout>
+  {allowed ? (
+    <>
+      <p class="eyebrow">Pro tier</p>
+      <h1>Pro content</h1>
+      <p>
+        Free posts plus the Pro-only build guides.
+      </p>
+
+      <div class="post-grid">
+        {posts.map((post) => <PostCard post={post} user={user} />)}
+      </div>
+    </>
+  ) : (
+    <BlockedView required="pro" user={user} />
+  )}
+</Layout>

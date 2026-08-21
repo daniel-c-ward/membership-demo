@@ -1,46 +1,54 @@
-# Astro Starter Kit: Basics
+# Astro Membership Demo
+
+A proof of concept showing Astro can serve tiered membership content where the server decides what each user sees before HTML is generated. No client-side hiding, no leaked content in view-source.
+
+## What it demonstrates
+
+- **Server-side content gating** via middleware and HttpOnly cookies
+- **Three membership tiers** (Free, Pro, Premium) with rank-based access control
+- **Content collections** where each post's `level` frontmatter drives the gating
+- **Clean separation**: access logic, middleware gate, and page rendering are each small and obvious
+
+## Architecture
+
+```
+src/
+  lib/access.ts        # Membership types, rank comparison, cookie helpers
+  middleware.ts         # Global gate: redirect to /login if no cookie
+  pages/
+    login.astro        # Tier selection (writes cookie)
+    api/login.ts       # Sets the membership cookie
+    api/logout.ts      # Clears the cookie
+    posts/[slug].astro # Per-post server-rendered gating
+    index.astro        # Home: shows posts the user can access
+    free.astro         # Free tier listing
+    pro.astro          # Pro tier listing
+    premium.astro      # Premium tier listing
+    all.astro          # All accessible posts
+  content/
+    posts/*.md         # 12 posts across 3 tiers
+```
+
+## How the gating works
+
+1. Middleware checks for a `membership` cookie on every request
+2. Missing cookie redirects to `/login` (login page and API endpoints are exempt)
+3. Each page reads the cookie, fetches content, and checks `LEVEL_RANK[user] >= LEVEL_RANK[required]`
+4. Authorized users see the full content; unauthorized users see a `BlockedView` explaining the required tier
+5. The content is never rendered or included in the response for unauthorized users
+
+## Running locally
 
 ```sh
-npm create astro@latest -- --template basics
+pnpm install
+pnpm dev
 ```
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+Open `http://localhost:4321`. You'll be redirected to `/login` where you can pick a tier. The membership cookie lasts 30 days.
 
-## 🚀 Project Structure
+## Tech stack
 
-Inside of your Astro project, you'll see the following folders and files:
-
-```text
-/
-├── public/
-│   └── favicon.svg
-├── src
-│   ├── assets
-│   │   └── astro.svg
-│   ├── components
-│   │   └── Welcome.astro
-│   ├── layouts
-│   │   └── Layout.astro
-│   └── pages
-│       └── index.astro
-└── package.json
-```
-
-To learn more about the folder structure of an Astro project, refer to [our guide on project structure](https://docs.astro.build/en/basics/project-structure/).
-
-## 🧞 Commands
-
-All commands are run from the root of the project, from a terminal:
-
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
-
-## 👀 Want to learn more?
-
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+- [Astro](https://astro.build/) with SSR via `@astrojs/node`
+- TypeScript
+- Astro Content Collections
+- No database, no external auth provider
